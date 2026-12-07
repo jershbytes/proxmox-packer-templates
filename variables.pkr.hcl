@@ -53,7 +53,7 @@ variable "memory" {
 variable "disk_storage_pool" {
   description = "The name of the storage pool on which to store the disks."
   type        = string
-  default     = "zfs-storage"
+  default     = "zfs-tank"
 }
 
 variable "disk_size" {
@@ -230,7 +230,7 @@ variable "cloud_init" {
 variable "cloud_init_storage_pool" {
   description = "Name of the Proxmox storage pool to store the Cloud-Init CDROM on."
   type        = string
-  default     = "zfs-storage"
+  default     = "zfs-tank"
 }
 
 variable "additional_iso_files" {

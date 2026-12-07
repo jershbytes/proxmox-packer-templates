@@ -50,7 +50,7 @@ variable "pool" {
 variable "cloud_init_storage_pool" {
   description = "Datastore for the cloud-init drive of the test VM. Matches PKR_VAR_cloud_init_storage_pool. Unused for Windows templates."
   type        = string
-  default     = "zfs-storage"
+  default     = "zfs-tank"
 }
 
 variable "ssh_username" {
