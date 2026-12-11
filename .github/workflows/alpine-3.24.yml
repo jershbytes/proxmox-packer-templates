@@ -1,0 +1,17 @@
+name: Alpine-3.24
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['alpine-3.24.pkrvars.hcl']
+jobs:
+  build:
+    uses: ./.github/workflows/packer.yml
+    with:
+      name: alpine-3.24
+      vm_id: 1026
+    secrets:
+      proxmox_host: ${{ secrets.proxmox_host }}
+      proxmox_node: ${{ secrets.proxmox_node }}
+      proxmox_user: ${{ secrets.proxmox_user }}
+      proxmox_token: ${{ secrets.proxmox_token }}

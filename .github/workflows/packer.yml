@@ -1,0 +1,88 @@
+name: Packer
+on:
+  workflow_call:
+    inputs:
+      name:
+        required: true
+        type: string
+      vm_id:
+        required: true
+        type: number
+      test:
+        description: "Run the terraform template test after the build."
+        required: false
+        default: true
+        type: boolean
+      windows:
+        description: "Template is a Windows template, so test it over WinRM instead of cloud-init/SSH."
+        required: false
+        default: false
+        type: boolean
+      test_reboot:
+        description: "Reboot the VM during the test and verify it comes back on the same IP."
+        required: false
+        default: true
+        type: boolean
+      test_machine_id:
+        description: "Clone a second VM during the test and verify the clones do not share an identity."
+        required: false
+        default: true
+        type: boolean
+    secrets:
+      proxmox_host:
+        required: true
+      proxmox_user:
+        required: true
+      proxmox_token:
+        required: true
+      proxmox_node:
+        required: true
+concurrency:
+  group: ${{ inputs.vm_id }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Use Packer
+        uses: hashicorp-contrib/setup-packer@v4
+        with:
+          # renovate: githubReleaseVar repo=hashicorp/packer
+          packer-version: 1.16.3
+      - name: Install mkisofs
+        run: sudo apt update && sudo apt install -y mkisofs
+      - name: Build image from template
+        env:
+          PKR_VAR_proxmox_host: ${{ secrets.proxmox_host }}
+          PKR_VAR_proxmox_user: ${{ secrets.proxmox_user }}
+          PKR_VAR_proxmox_token: ${{ secrets.proxmox_token }}
+          PKR_VAR_node: ${{ secrets.proxmox_node}}
+          PKR_VAR_pool: templates
+          PKR_VAR_iso_storage_pool: local
+          PKR_VAR_disk_storage_pool: zfs-tank
+          PKR_VAR_cloud_init_storage_pool: zfs-tank
+          PKR_VAR_disk_format: raw
+          PKR_VAR_iso_download: "true"
+          PKR_VAR_iso_download_pve: "true"
+          PKR_VAR_vmid: ${{ inputs.vm_id }}
+          PACKER_KEY_INTERVAL: 100ms
+        run: |
+          packer init config.pkr.hcl
+          packer build -var-file="${{ inputs.name }}.pkrvars.hcl" -force .
+
+  test:
+    needs: build
+    if: inputs.test
+    uses: ./.github/workflows/terraform-test.yml
+    with:
+      vm_id: ${{ inputs.vm_id }}
+      windows: ${{ inputs.windows }}
+      test_reboot: ${{ inputs.test_reboot }}
+      test_machine_id: ${{ inputs.test_machine_id }}
+    secrets:
+      proxmox_host: ${{ secrets.proxmox_host }}
+      proxmox_node: ${{ secrets.proxmox_node}}
+      proxmox_user: ${{ secrets.proxmox_user }}
+      proxmox_token: ${{ secrets.proxmox_token }}

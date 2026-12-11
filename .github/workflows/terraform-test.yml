@@ -1,0 +1,63 @@
+name: Terraform Template Test
+on:
+  workflow_call:
+    inputs:
+      vm_id:
+        required: true
+        type: number
+      windows:
+        required: false
+        default: false
+        type: boolean
+      test_reboot:
+        description: "Reboot the VM and verify it comes back on the same IP."
+        required: false
+        default: true
+        type: boolean
+      test_machine_id:
+        description: "Clone a second VM and verify the two clones do not share an identity."
+        required: false
+        default: true
+        type: boolean
+    secrets:
+      proxmox_host:
+        required: true
+      proxmox_user:
+        required: true
+      proxmox_token:
+        required: true
+      proxmox_node:
+        required: true
+jobs:
+  test:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: terraform-template-test
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Use Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          # renovate: githubReleaseVar repo=hashicorp/terraform
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - name: Install pywinrm
+        if: inputs.windows
+        run: sudo apt-get update && sudo apt-get install -y python3-winrm
+      - name: Terraform Init
+        run: terraform init -input=false
+      - name: Terraform Test
+        env:
+          TF_VAR_proxmox_host: ${{ secrets.proxmox_host }}
+          TF_VAR_proxmox_user: ${{ secrets.proxmox_user }}
+          TF_VAR_proxmox_token: ${{ secrets.proxmox_token }}
+          TF_VAR_template_id: ${{ inputs.vm_id }}
+          TF_VAR_windows: ${{ inputs.windows }}
+          TF_VAR_node: ${{ secrets.proxmox_node}}
+          TF_VAR_pool: templates
+          TF_VAR_cloud_init_storage_pool: zfs-tank
+          TF_VAR_test_reboot: ${{ inputs.test_reboot }}
+          TF_VAR_test_machine_id: ${{ inputs.test_machine_id }}
+        run: terraform test -verbose
