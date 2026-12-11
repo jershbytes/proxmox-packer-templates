@@ -54,7 +54,7 @@ jobs:
       - name: Install mkisofs
         run: |
           sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y mkisofs
+          sudo apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" mkisofs
       - name: Build image from template
         env:
           PKR_VAR_proxmox_host: ${{ secrets.proxmox_host }}
