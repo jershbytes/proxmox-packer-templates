@@ -52,7 +52,9 @@ jobs:
           # renovate: githubReleaseVar repo=hashicorp/packer
           packer-version: 1.16.3
       - name: Install mkisofs
-        run: apt update && apt install -y mkisofs
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y mkisofs
       - name: Build image from template
         env:
           PKR_VAR_proxmox_host: ${{ secrets.proxmox_host }}
