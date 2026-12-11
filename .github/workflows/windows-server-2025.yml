@@ -1,0 +1,18 @@
+name: Windows-Server-2025
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['windows-server-2025.pkrvars.hcl']
+jobs:
+  build:
+    uses: ./.github/workflows/packer.yml
+    with:
+      name: windows-server-2025
+      vm_id: 1019
+      windows: true
+    secrets:
+      proxmox_node: ${{ secrets.proxmox_node }}
+      proxmox_host: ${{ secrets.proxmox_host }}
+      proxmox_user: ${{ secrets.proxmox_user }}
+      proxmox_password: ${{ secrets.proxmox_password }}
