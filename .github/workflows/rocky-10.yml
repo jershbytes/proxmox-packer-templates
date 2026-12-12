@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['rocky-10.pkrvars.hcl']
+    paths: ["rocky-10.pkrvars.hcl"]
 jobs:
   build:
     uses: ./.github/workflows/packer.yml
@@ -14,4 +14,4 @@ jobs:
       proxmox_node: ${{ secrets.proxmox_node }}
       proxmox_host: ${{ secrets.proxmox_host }}
       proxmox_user: ${{ secrets.proxmox_user }}
-      proxmox_password: ${{ secrets.proxmox_password }}
+      proxmox_token: ${{ secrets.proxmox_token }}
